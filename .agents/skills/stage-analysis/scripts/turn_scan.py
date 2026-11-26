@@ -347,7 +347,7 @@ def print_result(name: str, code: str, r: dict, source: str = "StockEasy 일봉"
         acc = r["accumulation"]
         if acc["eligible"]:
             print(f"  선매집(경로 C) 가격 조건: 충족 · 손절 {_won(acc['stop'])} 종가 이탈 — "
-                  "영업이익 YoY 증가 + 밸류 게이트 통과 시 1차 트랜치의 절반")
+                  "영업이익 YoY 증가 + 밸류 게이트 통과 시 1차 트랜치 전량")
         else:
             print(f"  선매집(경로 C) 가격 조건: 미충족 — {' · '.join(acc['missing'])}")
     print("감시선 (종가 기준):")

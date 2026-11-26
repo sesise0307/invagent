@@ -157,10 +157,16 @@ turn_scan's `accumulation` price check passes (a base at least 30 sessions old a
 or deeper decline, a box no more than 25% above the low, a close within 10% of it), the
 latest confirmed quarter's operating profit beat the same quarter a year earlier
 (`stage_scan`'s `growth.latest.increased`, which counts a narrowing loss as an increase),
-and the value gate passes; `entry_policy.py` then caps the entry at half the first tranche,
-with the stop at the base's closing low minus 3%. A backtest over eight watchlist names
+and the value gate passes; `entry_policy.py` then opens the full first tranche, with the
+stop at the base's closing low minus 3%. A backtest over eight watchlist names
 (2015–2026, fundamentals taken point-in-time) set those numbers: base age barely separated
-outcomes, while year-on-year operating-profit growth lifted the hit rate from 19% to 47%.
+outcomes, while year-on-year operating-profit growth lifted the hit rate from 19% to 47%,
+and in that group buying the base beat waiting for the turn by 7 points over 250 days.
+The cap was half the first tranche until 2026-11-26, when the user made path C the main
+entry of 「매매 규칙 2」 ("buy once the base is sufficiently built") and raised it to the full
+first tranche: by the time `turning` confirms, the price has usually run far enough that the
+value gate fails. The 53% stop-out rate in the winning group is why the -3% stop stays
+tight; later tranches still wait for the turn.
 The remaining tranches follow the scan's
 watch lines, a third of the target weight each: the second on a held higher low plus a
 rising 60-day line, the third on a stage-2 verdict or a rising 20-week line. The

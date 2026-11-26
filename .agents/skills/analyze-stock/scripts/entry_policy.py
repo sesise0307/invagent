@@ -22,9 +22,9 @@ first tranche. ``falling`` avoids; ``basing``, ``extended`` or an unknown turn w
                  "first_tranche_fraction":0.03,"target_weight_fraction":0.10,
                  "next_tranche_trigger":"저점 높임 유지 + 60일선 상향 전환"}}
 
-A ``basing`` turn opens early accumulation (path C) only when ``accumulation`` passes too —
+A ``basing`` turn opens the base entry (path C) only when ``accumulation`` passes too —
 turn_scan's price conditions plus a year-on-year operating-profit increase — and then caps the
-entry at half the value-gate first tranche::
+entry at the full value-gate first tranche::
 
   {"turn":{"status":"ok","value":"basing"},
    "accumulation":{"status":"ok","eligible":true,"op_yoy_increased":true}}
@@ -54,9 +54,11 @@ EVENT_LIMIT = 0.05
 # (사용자 확정 2026-09-22). 바꾸려면 analyze-stock/SKILL.md 밸류 게이트도 같이.
 VALUE_GATE_MIN_REWARD_RISK = 2.5
 VALUE_PATH_TRANCHE_RATIO = 1 / 3
-# 경로 C(고개 들기 전 선매집)는 밸류 게이트 1차 수량의 이만큼만 연다 — 2026-09-25 백테스트에서
-# 실적 증가 그룹도 손절률이 53%였다. 나머지는 고개 들기(경로 B) 확인 뒤 채운다.
-ACCUMULATION_TRANCHE_RATIO = 0.5
+# 경로 C(바닥 다짐 매수)는 밸류 게이트 1차 수량을 이만큼 연다. 2026-09-25 백테스트에서 실적 증가
+# 그룹은 선매집이 고개 들기 진입보다 250일 +7%p 앞섰고, 고개 들기 확정 뒤엔 밸류 게이트 탈락이 잦아
+# 2026-11-26 절반 → 전량으로 올렸다(사용자 확정). 손절률 53%는 바닥 종가 -3% 손절로 감당한다.
+# 2차 이후는 고개 들기(경로 B) 확인 뒤 채운다.
+ACCUMULATION_TRANCHE_RATIO = 1.0
 ACTION_PRIORITY = {"eligible": 0, "watch": 1, "withhold": 2, "avoid": 3}
 # turn_scan.py의 `state` 값. 고개 들기(turning)만 경로 B를 연다.
 TURN_STATES = {
@@ -196,8 +198,8 @@ def decide(payload: Any) -> dict[str, Any]:
                     cap = min(cap, tranche * ACCUMULATION_TRANCHE_RATIO)
                     apply("stage", "watch",
                           f"stage {value} quiet base with growing operating profit: "
-                          "early accumulation, half the first tranche",
-                          "매매 규칙 2 단서(선매집)")
+                          "early accumulation, full first tranche",
+                          "매매 규칙 2(바닥 다짐 매수)")
             elif turn_value != "turning":
                 apply("stage", "withhold", f"stage {value} {TURN_STATES[turn_value]}",
                       "매매 규칙 2(펀더 기반 매수)")

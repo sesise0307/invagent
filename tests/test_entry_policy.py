@@ -149,9 +149,9 @@ def test_entry_policy_waits_for_the_turn_before_the_value_path_opens() -> None:
 ACCUMULATION_PASS = {"status": "ok", "eligible": True, "op_yoy_increased": True}
 
 
-def test_entry_policy_opens_half_a_first_tranche_before_the_turn_for_a_growing_quiet_base() -> None:
-    """경로 C — 「매매 규칙 2」 단서. 바닥 30일 + 바닥 +10% 이내 + 영업이익 YoY 증가 + 밸류 게이트면 고개 들기 전에
-    1차 트랜치의 절반을 연다. 4단계도 같다 (2026-09-25 백테스트, 사용자 확정)."""
+def test_entry_policy_opens_the_full_first_tranche_before_the_turn_for_a_growing_quiet_base() -> None:
+    """경로 C — 「매매 규칙 2」. 바닥 30일 + 바닥 +10% 이내 + 영업이익 YoY 증가 + 밸류 게이트면 고개 들기 전에
+    1차 트랜치 전량을 연다. 4단계도 같다 (2026-09-25 백테스트, 2026-11-26 절반→전량 사용자 확정)."""
     module = load_script("analyze-stock", "entry_policy")
 
     for stage in (1, 3, 4):
@@ -160,7 +160,7 @@ def test_entry_policy_opens_half_a_first_tranche_before_the_turn_for_a_growing_q
                            turn={"status": "ok", "value": "basing"}, accumulation=dict(ACCUMULATION_PASS))
         )
         assert result["action"] == "watch", stage
-        assert result["max_tranche_fraction"] == pytest.approx(0.015), stage
+        assert result["max_tranche_fraction"] == pytest.approx(0.03), stage
         assert "매매 규칙 2" in result["checks"]["stage"]["rule"]
 
 

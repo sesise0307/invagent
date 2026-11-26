@@ -210,8 +210,8 @@ def test_basing_with_accumulation_and_rising_operating_profit_opens_path_c(tmp_p
     assert result["inputs"]["accumulation"] == {
         "status": "ok", "eligible": True, "op_yoy_increased": True}
     assert result["action"] == "watch"
-    assert result["max_tranche_fraction"] == pytest.approx(0.015)
-    assert result["checks"]["stage"]["rule"] == "매매 규칙 2 단서(선매집)"
+    assert result["max_tranche_fraction"] == pytest.approx(0.03)
+    assert result["checks"]["stage"]["rule"] == "매매 규칙 2(바닥 다짐 매수)"
 
 
 def test_unknown_operating_profit_growth_becomes_null_and_keeps_path_c_shut(
