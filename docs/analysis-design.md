@@ -153,7 +153,7 @@ is `turning` and the value gate passes — stage 4 included, since a stock that 
 up is no longer falling (user decision, 2026-09-12). `entry_policy.py` takes the state as
 `turn`; unknown withholds and `falling` avoids. A `basing` stock can still open path C —
 early accumulation before the turn, the proviso added to 「매매 규칙 2」 on 2026-09-25 — when
-turn_scan's `accumulation` price check passes (a base at least 30 sessions old after a 20%
+turn_scan's `accumulation` price check passes (a base at least 15 sessions old after a 20%
 or deeper decline, a box no more than 25% above the low, a close within 10% of it), the
 latest confirmed quarter's operating profit beat the same quarter a year earlier
 (`stage_scan`'s `growth.latest.increased`, which counts a narrowing loss as an increase),
@@ -166,7 +166,10 @@ The cap was half the first tranche until 2026-11-26, when the user made path C t
 entry of 「매매 규칙 2」 ("buy once the base is sufficiently built") and raised it to the full
 first tranche: by the time `turning` confirms, the price has usually run far enough that the
 value gate fails. The 53% stop-out rate in the winning group is why the -3% stop stays
-tight; later tranches still wait for the turn.
+tight; later tranches still wait for the turn. On 2026-11-30 the user cut the minimum
+base age from 30 sessions to 15, so path C opens as soon as turn_scan calls the stock
+`basing`; the backtest had shown 15 sessions winning 24% of the time against 34% at 30,
+and the user accepted that trade for an earlier entry.
 The remaining tranches follow the scan's
 watch lines, a third of the target weight each: the second on a held higher low plus a
 rising 60-day line, the third on a stage-2 verdict or a rising 20-week line. The

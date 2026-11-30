@@ -104,13 +104,13 @@ def test_a_long_quiet_base_near_its_low_qualifies_for_early_accumulation():
     assert acc["stop"] == 97.0
 
 
-def test_a_base_younger_than_thirty_sessions_is_too_early_to_accumulate():
-    """바닥 20거래일은 `falling`은 벗어났지만 선매집 근거로는 짧다 — 백테스트에서 15일 기준은 승률 24%였다."""
+def test_a_twenty_session_base_already_qualifies_for_the_first_tranche():
+    """바닥 20거래일 — 15거래일 버텨 `바닥 다지기`가 되면 경로 C 가격 조건을 채운다 (2026-11-30 사용자 개정, 30 → 15일)."""
     result = turn_scan.analyze_turn(_bars(_path([(0, 200.0), (120, 100.0), (130, 106.0), (140, 104.0)])))
 
     assert result["state"] == "basing"
-    assert result["accumulation"]["eligible"] is False
-    assert result["accumulation"]["missing"] == ["바닥 경과 30거래일 이상"]
+    assert result["accumulation"]["eligible"] is True
+    assert result["accumulation"]["missing"] == []
 
 
 def test_a_close_more_than_ten_percent_off_the_low_is_no_longer_early_accumulation():
@@ -310,11 +310,11 @@ def test_cli_prints_the_early_accumulation_verdict_with_its_stop(monkeypatch, ca
 
 
 def test_cli_names_the_unmet_early_accumulation_condition(monkeypatch, capsys):
-    _fake_feed(monkeypatch, _bars(_path([(0, 200.0), (120, 100.0), (130, 106.0), (140, 104.0)])))
+    _fake_feed(monkeypatch, _bars(_path([(0, 200.0), (100, 100.0), (120, 118.0), (130, 104.0), (150, 115.0)])))
 
     assert turn_scan.main(["가나"]) == 0
 
-    assert "선매집(경로 C) 가격 조건: 미충족 — 바닥 경과 30거래일 이상" in capsys.readouterr().out
+    assert "선매집(경로 C) 가격 조건: 미충족 — 현재가 바닥 +10% 이내" in capsys.readouterr().out
 
 
 def test_every_threshold_is_documented_with_its_value():
