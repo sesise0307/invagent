@@ -1131,6 +1131,26 @@ def test_quick_brief_scores_held_stock_tranches_with_turn_scan() -> None:
     assert "turn_scan.py" not in forbidden
 
 
+def test_discretionary_tranche_gets_its_own_buy_verdict() -> None:
+    """사용자 재량 차수도 공통 조건이 종가로 전부 통과하면 「🟢 재량 가능」으로 드러난다.
+
+    2026-12-01 대덕전자 2차(재량 · 평단 위 · 밸류 상한 +44% 여유)는 quick-brief 판정표의
+    가격·국면·하락일·고개 들기 어디에도 맞지 않아 「해당 없음」으로 빠졌고, daily-digest도
+    「매수 조건 전부 충족」만 🟢로 올려 ① 다음 거래일 할 일에서 누락됐다.
+    """
+    quick = (SKILLS_ROOT / "quick-brief" / "SKILL.md").read_text(encoding="utf-8")
+    step3 = quick.split("## 3. 트리거 대조")[1].split("## 4.")[0]
+    template = (REPO_ROOT / "template" / "quick_brief.md").read_text(encoding="utf-8")
+    trigger_block = template.split("### 🎯 트리거")[1].split("### 📏")[0]
+    digest = (SKILLS_ROOT / "daily-digest" / "SKILL.md").read_text(encoding="utf-8")
+    step132 = digest.split("### 1-3-2단계")[1].split("\n### ")[0]
+
+    for text in (step3, trigger_block, step132):
+        assert "🟢 재량 가능" in text
+    assert "평단" in step3 and "밸류 상한" in step3
+    assert "밸류 상한" in step132 and "①" in step132
+
+
 def test_quick_brief_template_market_table_matches_the_script_columns() -> None:
     """모델은 템플릿 표 열을 그대로 채운다 — 스크립트가 낸 이평선 열이 템플릿에 없으면 브리핑에서 빠진다."""
     quick = load_script("quick-brief", "brief_prep")
