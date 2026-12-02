@@ -90,3 +90,84 @@ def test_without_a_key_nothing_is_requested(monkeypatch) -> None:
 
     assert filings is None
     assert "OPENDART_API_KEY" in err
+
+
+def document_zip(rcept_no: str, xml: str) -> bytes:
+    import io
+    import zipfile
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(f"{rcept_no}.xml", xml.encode("utf-8"))
+    return buffer.getvalue()
+
+
+def test_document_is_returned_as_text_with_table_rows_and_cells(monkeypatch) -> None:
+    """원문 zip을 풀어 태그를 걷어 낸다 — 표는 행마다 한 줄, 셀은 ` | `로 남아야 주석 숫자를 읽는다."""
+    monkeypatch.setattr(opendart, "load_key", lambda: "k" * 40)
+    xml = (
+        "<DOCUMENT><TITLE>24. 금융상품의 범주</TITLE>"
+        "<TABLE><TR><TD>외화환산손실(금융원가)</TD><TD>7,564,529,143</TD></TR>"
+        "<TR><TD>외환차손(금융원가)</TD><TD>5,748,209,919</TD></TR></TABLE>"
+        "<P>&lt;주석&gt; 끝</P></DOCUMENT>"
+    )
+    seen = []
+
+    def read_url(url, headers, timeout):
+        seen.append(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["rcept_no"][0])
+        return document_zip("20261113001686", xml)
+
+    monkeypatch.setattr(http, "read_url", read_url)
+
+    text, err = opendart.fetch_document("20261113001686")
+
+    assert err is None
+    assert seen == ["20261113001686"]
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    assert "24. 금융상품의 범주" in lines
+    assert "| 외화환산손실(금융원가) | 7,564,529,143" in lines
+    assert "| 외환차손(금융원가) | 5,748,209,919" in lines
+    assert "<주석> 끝" in lines
+
+
+def test_a_document_error_status_is_a_reason_not_text(monkeypatch) -> None:
+    """키 오류·없는 접수번호는 zip이 아니라 상태 코드가 든 XML로 온다 — 원문으로 읽으면 안 된다."""
+    monkeypatch.setattr(opendart, "load_key", lambda: "k" * 40)
+    body = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        "<result><status>014</status><message>파일이 존재하지 않습니다.</message></result>"
+    ).encode()
+    monkeypatch.setattr(http, "read_url", lambda url, headers, timeout: body)
+
+    text, err = opendart.fetch_document("20261113999999")
+
+    assert text is None
+    assert "014" in err and "파일이 존재하지 않습니다" in err
+
+
+def test_a_missing_key_is_a_reason_without_a_request(monkeypatch) -> None:
+    monkeypatch.setattr(opendart, "load_key", lambda: None)
+
+    def read_url(url, headers, timeout):
+        raise AssertionError("키 없이 요청하면 안 된다")
+
+    monkeypatch.setattr(http, "read_url", read_url)
+
+    assert opendart.fetch_document("20261113001686") == (None, "OPENDART_API_KEY 없음")
+
+
+def test_line_breaks_inside_a_table_row_do_not_split_the_row(monkeypatch) -> None:
+    """실제 DART XML은 셀 태그 사이에 줄바꿈을 넣는다 — 그대로 두면 항목명과 숫자가 다른 줄로 갈린다."""
+    monkeypatch.setattr(opendart, "load_key", lambda: "k" * 40)
+    xml = (
+        "<TABLE>\n<TR>\n<TD>외화환산손실(금융원가)</TD>\n"
+        '<TE ALIGN="RIGHT">7,564,529,143</TE>\n</TR>\n</TABLE>'
+    )
+    monkeypatch.setattr(
+        http, "read_url", lambda url, headers, timeout: document_zip("20261113001686", xml)
+    )
+
+    text, err = opendart.fetch_document("20261113001686")
+
+    assert err is None
+    assert "| 외화환산손실(금융원가) | 7,564,529,143" in [line.strip() for line in text.splitlines()]

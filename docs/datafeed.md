@@ -36,8 +36,10 @@ primary statement — every script that reads `info-tab` (`stage_scan`, `canslim
 private `stockeasy._fs_rows` — only `stockinfo` does), `opendart` (OpenDART `list.json` with no company
 filter, every page of a date window — two business days were 1,076 filings over 11 pages on 2026-10-26 —
 keyed by `OPENDART_API_KEY`; status `013` is an empty list, any other non-`000` status arrives as HTTP 200 and is
-turned into a failure reason so a key or quota error never reads as "no filings"; filing bodies stay on the
-`opendart` MCP) and `snapshot` (portfolio
+turned into a failure reason so a key or quota error never reads as "no filings"; structured filing data stays on the
+`opendart` MCP; `fetch_document` pulls one filing's original `document.xml` zip as text for what the MCP does not
+expose, such as quarterly-report notes — it goes through `http.get_bytes`, the binary twin of `get_json` with the same
+cache and rate limit, and a non-zip reply is read as an OpenDART status error, added 2026-12-02) and `snapshot` (portfolio
 snapshot tables). (`daily.fetch_official_bars` is the `fsc`-only variant for `quick-brief`, which uses no
 StockEasy — it never fills the unpublished tail and returns an `error` without the key; user decision 2026-11-23.)
 `daily.fetch_daily_bars` takes the regular-session bars from `fsc` first — KRX's

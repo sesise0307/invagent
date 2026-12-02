@@ -32,7 +32,8 @@ design notes to `docs/`.
 and the per-host rate limit sit inside it, so every caller gets both without asking. Its modules
 are `stockeasy`, `autoanalyst` (broker target prices and report summaries, no login), `fsc`, `naver`, `daily` (the judgement bars every price verdict reads), `cache`,
 `ratelimit`, `env`, `series`, `tickers`, `stockinfo` (the `info-tab` pair), `opendart` (the
-OpenDART filing list the briefing matches against holdings; bodies stay on the MCP) and `snapshot`.
+OpenDART filing list the briefing matches against holdings, and `fetch_document` for one filing's original text
+when the MCP lacks it, e.g. report notes) and `snapshot`.
 **Add a new source here, never in a skill script.** A skill script fetches nothing itself; it calls
 this package and spends its own lines on judgement and output. Nothing under `.agents/skills/` may
 import another skill's scripts — a script that needs another skill's verdict runs it by path as a

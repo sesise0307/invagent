@@ -51,6 +51,7 @@ StockEasy와 Naver가 함께 `<urlopen error [Errno 8] nodename nor servname pro
 | 텔레그램 저장 메시지·첨부 이미지·링크 본문 | `uv run invagent fetch-messages` | 텔레그램 세션 |
 | 보유 포트폴리오 | Google Drive MCP → `daily-digest/scripts/extract_portfolio.py` | MCP |
 | 기간 내 전체 공시 목록(접수번호·공시명·티커) | `invagent.datafeed.opendart.fetch_filings` — OpenDART `list.json`을 회사 지정 없이 페이지 순회(페이지당 100건, 두 영업일 ≈ 11페이지). status `013`은 빈 목록, 그 밖의 비정상 status(키 오류·`020` 한도 초과)는 HTTP 200이어도 실패 사유로 돌려준다. `daily-digest/scripts/dart_scan.py`가 보유·관심 종목으로 거른다. 본문은 읽지 않는다 | `OPENDART_API_KEY` (`.env`) |
+| 공시 원문 텍스트(정기보고서 주석 등 MCP가 주지 않는 본문) | `invagent.datafeed.opendart.fetch_document(rcept_no)` — OpenDART `document.xml` zip을 풀어 표는 행마다 한 줄·셀은 ` | `로 돌려준다. zip이 아닌 응답(키 오류·`013` 접수번호 오류 등)은 상태 코드를 실패 사유로 돌려준다. 분기보고서 주석은 누적만 주므로 분기 단독은 직전 보고서 누적을 빼서 만든다 | `OPENDART_API_KEY` (`.env`) |
 | 공시 본문·재무·지분·배당 | `opendart` 스킬 (MCP) | MCP |
 | 월간 투자일지 | Notion MCP (`monthly-investment-review`) | MCP |
 | VKOSPI | investing.com WebFetch (`daily-digest` 1-2단계) | 없음 |

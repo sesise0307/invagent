@@ -63,6 +63,32 @@ def get_json(
     캐시가 준 본문이 파싱되지 않으면 그 항목을 버리고 딱 한 번 다시 받는다. 이전 실행이
     남긴 오류 본문 하나가 TTL 내내 같은 실패를 되풀이하는 것을 막는다.
     """
+    return get_bytes(
+        url,
+        authed=authed,
+        headers=headers,
+        timeout=timeout,
+        decode=lambda body: decode(body.decode("utf-8")),
+        closed_from=closed_from,
+        ttl=ttl,
+    )
+
+
+def get_bytes(
+    url: str,
+    *,
+    authed: bool,
+    headers: dict[str, str] | None = None,
+    timeout: int = TIMEOUT,
+    decode=bytes,
+    closed_from=None,
+    ttl: int | None = None,
+):
+    """`get_json`의 바이트판 — zip 같은 이진 응답용. `decode`는 본문 바이트를 받는다.
+
+    캐시·요청 제한·깨진 캐시 재요청·지난 응답 대체 규칙은 `get_json`과 같다. `decode`가
+    `ValueError`를 내면 파싱 실패로 본다.
+    """
     request_headers = headers if headers is not None else build_headers()
 
     def fetcher() -> bytes:
@@ -75,14 +101,14 @@ def get_json(
             url, authed=authed, fetcher=fetcher, closed_from=closed_from, ttl=ttl
         )
         try:
-            payload = decode(body.decode("utf-8"))
+            payload = decode(body)
         except ValueError:
             if not cache_hit:
                 raise
             cache.invalidate(url, authed=authed)
             body, _ = cache.get_or_fetch(url, authed=authed, fetcher=fetcher)
-            payload = decode(body.decode("utf-8"))
-    except Exception as e:  # HTTP 오류·네트워크 오류·JSON 파싱 실패 등
+            payload = decode(body)
+    except Exception as e:  # HTTP 오류·네트워크 오류·파싱 실패 등
         stale = _stale_payload(url, authed, e, decode)
         if stale is not None:
             return stale, None
@@ -110,7 +136,7 @@ def _stale_payload(url: str, authed: bool, error: Exception, decode):
         return None
     body, age = stale
     try:
-        payload = decode(body.decode("utf-8"))
+        payload = decode(body)
     except ValueError:
         return None
     path = urllib.parse.urlsplit(url).path
