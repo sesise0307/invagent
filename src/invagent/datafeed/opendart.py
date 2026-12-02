@@ -91,7 +91,7 @@ def _document_text(xml: str) -> str:
     text = re.sub(r"<(TD|TH|TE|TU)\b[^>]*>", " | ", text, flags=re.I)
     text = html.unescape(re.sub(r"<[^>]+>", "", text))
     text = re.sub(r"[ \t]+", " ", text)
-    return re.sub(r"\n\s*\n+", "\n", text).strip()
+    return "\n".join(line.strip() for line in text.splitlines() if line.strip())
 
 
 def _decode_document(body: bytes) -> str:

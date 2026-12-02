@@ -166,8 +166,8 @@ uv run python .agents/skills/analyze-stock/scripts/find_reports.py "<종목명>"
 3. `financial_metrics` — `scope=yearly`(`years=3`) + `scope=quarterly`(최신 반기·분기 보완).
 4. 해당 시 보조 호출: `valuation`, `order_contracts`.
    `dilutive_issuance` · `treasury_share` · `ownership_structure` · `risk_events`는 5-1단계에서 호출한다.
-5. **Evidence/rcept_no 인용 필수.** 도구가 주지 않은 값은 「공시에서 확인 안 됨」으로 적는다.
-   추정으로 메우지 말 것. 기준(연결/별도, 확정/잠정)은 숫자에 붙여 다닌다.
+5. **Evidence/rcept_no 인용 필수.** 도구가 주지 않은 값은 원문(`../opendart/SKILL.md` 「원문」)에서
+   찾고, 원문에도 없을 때만 「공시에서 확인 안 됨」으로 적는다. 추정으로 메우지 말 것. 기준(연결/별도, 확정/잠정)은 숫자에 붙여 다닌다.
 
 ### 5-1단계 — 오버행 · 수급 점검 (참고)
 
@@ -705,6 +705,9 @@ uv run python .agents/skills/analyze-stock/scripts/entry_decision.py "<5단계�
   - 6단계에서 **서프라이즈/쇼크 감지** 시 「매매 규칙 12」: 진입 조건에
     「서프라이즈 원인 규명」을 명시한다.
     원인이 일회성(환차익·자산매각·일회성 이익)이면 매수 판정을 🟡로 강등한다.
+    영업외 손익이 원인이면 증권사 추정으로 끝내지 말고 분기보고서 주석을 원문으로 분해해 확정한다
+    (`../opendart/SKILL.md` 「원문」 — 2026-12-02 파마리서치는 증권사 「환산손실 약 140억」 추정이 실제로는
+    외환 -128억·금융자산 평가 -83억이었다).
   - 「매매 규칙 11」: 오늘이 장대 양봉(전일 종가 대비 **+8% 이상**)이면 오늘은 매수하지 않는다. 다음 거래일부터는
     다른 조건으로 따로 판정한다. **눈대중하지 말고 6단계 `stage_scan.py` 출력의 「장대 양봉」 줄을 인용한다**.
 - 판단이 룰과 충돌하면 **룰을 먼저 말한다.**
