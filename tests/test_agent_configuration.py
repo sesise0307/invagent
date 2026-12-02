@@ -1176,3 +1176,21 @@ def test_quick_brief_market_thresholds_match_the_daily_digest() -> None:
                  "CRASH_SINGLE_DAY_PCT",
                  "VOLATILE_DAY_PCT", "VOLATILE_WINDOW_DAYS", "VOLATILE_DAY_TRIGGER"):
         assert getattr(quick, name) == getattr(digest, name), name
+
+
+def test_daily_digest_market_section_leads_with_verdict_and_tables() -> None:
+    """드리프트 가드 — 「🚦 시장 상황」은 한줄 판단을 맨 위에 두고 지수·체온 표 두 개로 쓴다 (2026-12-02).
+
+    시장 전체 규칙 판정은 지수 표에만 둔다 — ④ 계좌·룰 점검에 「레버리지 규칙 3」 행이 돌아오면 두 곳이 어긋난다.
+    """
+    template = (REPO_ROOT / "template" / "daily_digest.md").read_text(encoding="utf-8")
+    skill = (SKILLS_ROOT / "daily-digest" / "SKILL.md").read_text(encoding="utf-8")
+    market = template[template.index("## 🚦 시장 상황"):template.index("## 의사 결정 조언")]
+
+    assert market.index("**대응:") < market.index("| | KOSPI | KOSDAQ |")
+    assert "| 지표 | 값 | 전일 | 판정 |" in market
+    for row in ("200일선 (매매 규칙 3)", "3일선 (계좌 규칙 1)", "레버리지 규칙 3"):
+        assert f"| {row} |" in market
+    decision = template[template.index("**④ 계좌·룰 점검**"):]
+    assert "| 레버리지 규칙 3 |" not in decision
+    assert "한줄 판단 2줄 + 표 2개" in skill
