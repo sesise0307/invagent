@@ -25,9 +25,9 @@ from invagent.datafeed.snapshot import holding_name, parse_holdings, parse_rule_
 WATCHLIST_REL = Path("context") / "interested_stocks.md"
 # 트리거 점검 범위. 관심 목록이 아니라 이 두 파일에 적힌 종목이다.
 TRIGGER_FILES = ("보유_트리거.md", "매수_트리거.md")
-TRIGGER_HEADING_RE = re.compile(r"^## (.+?) \((\d{5}[0-9A-Z])\)")
+TRIGGER_HEADING_RE = re.compile(r"^## (.+?) \(([0-9A-Z]{6})\)")
 TRIGGER_TABLE_HEADING = "## 감시 대상"
-TABLE_NAME_RE = re.compile(r"^(.+?)\s*(?:\((\d{5}[0-9A-Z])\))?$")
+TABLE_NAME_RE = re.compile(r"^(.+?)\s*(?:\(([0-9A-Z]{6})\))?$")
 # 보유·트리거 종목 전부 고개 들기를 `turn_scan`으로 본다(2026-11-23 사용자 결정).
 # 장중: 과거 일봉은 금융위 공식 봉만(`--official`), 오늘은 네이버 현재가(`--price`), 공식 봉 미공개 전일은 네이버 「전일 종가」
 # (`--prev-close` = 현재가 − 전일 대비, 금융위 대조 4/4 일치) — StockEasy를 쓰지 않는다.

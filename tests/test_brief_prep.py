@@ -428,6 +428,23 @@ def test_text_output_labels_trigger_only_stocks(monkeypatch, files, tmp_path, ca
     assert "| 관심 | 삼양식품 |" in out
 
 
+def test_a_trigger_etf_with_a_letter_in_its_ticker_is_quoted(monkeypatch, files, tmp_path, capsys) -> None:
+    """신형 ETF 코드(0148J0)처럼 영문이 섞인 티커도 트리거 종목으로 받는다 — 12/03 휴머노이드 ETF 누락."""
+    triggers = tmp_path / "buy.md"
+    triggers.write_text("## TIGER 코리아휴머노이드로봇산업 (0148J0) — 🤖 이벤트 트랙\n", encoding="utf-8")
+    args = [*files[:-4], "--triggers", str(triggers), "--asof", "2026-10-20"]
+    monkeypatch.setattr(fsc, "load_key", lambda: None)
+    monkeypatch.setattr(http, "read_url", _route({
+        **_quiet_routes(),
+        naver.BASIC_URL.format(code="0148J0"): _basic("0148J0", "9,955", "+5.34"),
+        naver.NEWS_URL.format(code="0148J0"): _news(),
+    }))
+
+    assert brief_prep.main(args) == 0
+
+    assert "| 트리거 | TIGER 코리아휴머노이드로봇산업 | 9,955 |" in capsys.readouterr().out
+
+
 def test_regime_flags_a_crash_on_a_single_five_percent_day_after_a_rebound() -> None:
     """하루 -5% 이하는 3일 누적과 무관하게 급락이다 (2026-11-20 개정 — daily-digest와 같은 정의)."""
     # 고점 100 → 조정권 90 → 92 → 94 → 89(-5.3%) · 3일 누적 -1.1%
