@@ -225,3 +225,9 @@ on every price, line and candidate verdict, but bundle A demoted two 🟢 candid
 `[계좌 규칙 1]` ❌ line as an active buying freeze — the freeze had been lifted on 11/10, and that memory
 was not among the entries pasted into its prompt. Account- and market-level gates therefore stay with the
 main agent, which holds the memory and the step 1-1/1-3-1 outputs; A scores stock conditions only.
+
+Two more bundles followed after the run checked out. D reads the Telegram images: it writes each reading
+beside the image as `X.summary.md`, and `apply_link_summaries.py` — whose image block has the same
+`> 파일:` + marker shape as a link block — puts it in the raw together with the link summaries, so no
+subagent edits the raw except B. E collects VKOSPI through the browser; the page text cost about 80k
+tokens in the verification run and the briefing needs one line back.

@@ -78,3 +78,37 @@ def test_apply_link_summaries_reports_counts_without_summary_text(tmp_path, caps
     assert module.main([str(raw)]) == 0
 
     assert capsys.readouterr().out == f"반영 1건 · 대기 1건\n대기: {pending}\n"
+
+
+def test_apply_link_summaries_replaces_image_marker_with_sidecar(tmp_path) -> None:
+    """이미지 판독 대기 마커도 이미지 옆 `X.summary.md` 판독 결과로 바꾼다"""
+    module = load_script("daily-digest", "apply_link_summaries")
+    image = tmp_path / "61026.jpg"
+    image.write_bytes(b"\xff\xd8\xff")
+    (tmp_path / "61026.summary.md").write_text(
+        "유형: 표\n텍스트: 매도체결합계 14,150,000원\n해석: 사용자 체결 내역.\n", encoding="utf-8"
+    )
+    raw = tmp_path / "raw.md"
+    raw.write_text(f"이미지:\n> 파일: {image}\n> [분석 대기]\n", encoding="utf-8")
+
+    assert module.main([str(raw)]) == 0
+
+    assert raw.read_text(encoding="utf-8") == (
+        f"이미지:\n> 파일: {image}\n"
+        "> 유형: 표\n> 텍스트: 매도체결합계 14,150,000원\n> 해석: 사용자 체결 내역.\n"
+    )
+
+
+def test_apply_link_summaries_reports_image_without_reading_as_pending(tmp_path, capsys) -> None:
+    """판독 파일이 아직 없는 이미지는 마커를 남기고 대기로 센다"""
+    module = load_script("daily-digest", "apply_link_summaries")
+    image = tmp_path / "61024.jpg"
+    image.write_bytes(b"\xff\xd8\xff")
+    original = f"이미지:\n> 파일: {image}\n> [분석 대기]\n"
+    raw = tmp_path / "raw.md"
+    raw.write_text(original, encoding="utf-8")
+
+    assert module.main([str(raw)]) == 0
+
+    assert raw.read_text(encoding="utf-8") == original
+    assert capsys.readouterr().out == f"반영 0건 · 대기 1건\n대기: {image}\n"

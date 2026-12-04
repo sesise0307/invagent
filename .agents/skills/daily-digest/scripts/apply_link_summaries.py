@@ -1,7 +1,7 @@
-"""링크 원문 옆 요약 파일을 raw export의 요약 대기 마커 자리에 반영한다.
+"""링크 원문·이미지 옆 요약 파일을 raw export의 대기 마커 자리에 반영한다.
 
-daily-digest 1-5단계 3)에서 쓴다. 요약 서브에이전트는 병렬로 돌며 각자 원문 옆
-`<이름>.summary.md`에만 쓰고 — 같은 raw 파일을 여럿이 동시에 고치면 서로 쓴 내용을
+daily-digest 1-4단계(이미지 판독)와 1-5단계 3)(링크 요약)에서 쓴다. 판독·요약 서브에이전트는
+병렬로 돌며 각자 원문·이미지 옆 `<이름>.summary.md`에만 쓰고 — 같은 raw 파일을 여럿이 동시에 고치면 서로 쓴 내용을
 덮기 때문이다 — 이 스크립트가 마지막에 한 번에 raw를 고친다.
 
     uv run python .agents/skills/daily-digest/scripts/apply_link_summaries.py \\
@@ -16,10 +16,11 @@ import argparse
 import sys
 from pathlib import Path
 
-from invagent.telegram.fetch import PENDING_LINK_SUMMARY_MARKER
+from invagent.telegram.fetch import PENDING_IMAGE_MARKER, PENDING_LINK_SUMMARY_MARKER
 
 FILE_LINE_PREFIX = "> 파일: "
-PENDING_LINE = f"> {PENDING_LINK_SUMMARY_MARKER}"
+# 링크 요약 대기와 이미지 판독 대기는 같은 `> 파일:` 다음 줄 모양이라 같은 옆 파일 규칙으로 바꾼다.
+PENDING_LINES = (f"> {PENDING_LINK_SUMMARY_MARKER}", f"> {PENDING_IMAGE_MARKER}")
 
 
 def summary_path(body_path: Path) -> Path:
@@ -38,7 +39,7 @@ def apply_summaries(raw_text: str) -> tuple[str, int, list[Path]]:
     pending: list[Path] = []
     for index, line in enumerate(lines):
         previous = lines[index - 1] if index > 0 else ""
-        if line == PENDING_LINE and previous.startswith(FILE_LINE_PREFIX):
+        if line in PENDING_LINES and previous.startswith(FILE_LINE_PREFIX):
             body = Path(previous[len(FILE_LINE_PREFIX):])
             sidecar = summary_path(body)
             # 아직 요약되지 않은 링크는 마커를 남겨 두어, 재위임 후 다시 돌리면 이어서 반영된다.

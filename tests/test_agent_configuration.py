@@ -820,13 +820,13 @@ def test_daily_digest_documents_image_reading_step() -> None:
     skill = (SKILLS_ROOT / "daily-digest" / "SKILL.md").read_text(encoding="utf-8")
 
     assert "### 1-4단계: 이미지 판독 (OCR·차트 해석)" in skill
-    # 이미지는 fetch 단계가 내려받고 판독은 에이전트가 파일 읽기 툴로 한다
+    # 이미지는 fetch 단계가 내려받고 판독은 서브에이전트가 파일 읽기 툴로 해 옆 파일에 쓴다
     assert "output/daily-digest/media/" in skill
-    assert "파일 읽기 툴로 직접 읽는다" in skill
+    assert "파일 읽기 툴로 직접 읽고" in skill
     # raw 파일에 NUL 바이트가 섞여 있어 grep -a 없이는 마커를 못 찾는다
     assert "grep -an" in skill
-    # 판독 결과 3줄 스키마
-    for field in ("> 유형:", "> 텍스트:", "> 해석:"):
+    # 판독 결과 3줄 스키마 (옆 파일, raw에는 스크립트가 `> `를 붙여 넣는다)
+    for field in ("\n유형: 차트", "\n텍스트: ", "\n해석: "):
         assert field in skill
     # 실패 경로가 브리핑을 막지 않는다는 계약
     assert "[이미지 판독 실패]" in skill
@@ -1201,7 +1201,7 @@ def test_daily_digest_documents_subagent_delegation() -> None:
 
     # 2026-12-04: 트리거 점검·공시 보강·누적 갱신은 서브에이전트가 한다
     assert "### 서브에이전트 위임" in skill
-    for bundle in ("**A 트리거**", "**B 공시**", "**C 누적**"):
+    for bundle in ("**A 트리거**", "**B 공시**", "**C 누적**", "**D 이미지**", "**E VKOSPI**"):
         assert bundle in skill
     # turn_scan은 한 에이전트 안에서만 순차로 — 네이버 429·StockEasy 한도
     assert "A 한 에이전트 안에서만, 순차로" in skill
@@ -1212,3 +1212,6 @@ def test_daily_digest_documents_subagent_delegation() -> None:
     # 위임 수단이 없는 클라이언트(Codex 등)도 같은 절차를 끝낼 수 있다
     assert "위임 수단이 없는 클라이언트는 각 절을 메인이 그대로 수행한다" in skill
     assert "메인 에이전트가 직접 한다" not in skill
+    # 이미지 판독도 옆 파일에 쓰고 링크 요약과 같은 스크립트가 raw에 넣는다
+    assert "`61024.jpg` →\n`61024.summary.md`" in skill
+    assert "raw를 직접 고치는 서브에이전트는 B 하나다" in skill
