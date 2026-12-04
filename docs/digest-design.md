@@ -219,3 +219,9 @@ and the main agent pastes the per-stock exceptions from its own memory into A's 
 cannot see them and the deferred-sell and discretionary-plan decisions live there. Step 1-5 4) said
 "the main agent does this itself" since 2026-10-16 (b5a8ce9) without a recorded reason; subagents in Claude
 Code reach the MCP, so it moved into B.
+
+The first verification run (2026-12-04, on copies of that day's files) matched the main agent's tables
+on every price, line and candidate verdict, but bundle A demoted two 🟢 candidates by reading the
+`[계좌 규칙 1]` ❌ line as an active buying freeze — the freeze had been lifted on 11/10, and that memory
+was not among the entries pasted into its prompt. Account- and market-level gates therefore stay with the
+main agent, which holds the memory and the step 1-1/1-3-1 outputs; A scores stock conditions only.

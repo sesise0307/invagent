@@ -1207,6 +1207,8 @@ def test_daily_digest_documents_subagent_delegation() -> None:
     assert "A 한 에이전트 안에서만, 순차로" in skill
     # 서브에이전트는 메인 메모리를 못 본다
     assert "메모리의 종목별 예외는 메인이 붙인다" in skill
+    # 계좌·시장 게이트는 메인 판정 (12/04 검증에서 A가 해제된 매수 중단을 적용)
+    assert "**A는 종목 조건만 채점한다.**" in skill
     # 위임 수단이 없는 클라이언트(Codex 등)도 같은 절차를 끝낼 수 있다
     assert "위임 수단이 없는 클라이언트는 각 절을 메인이 그대로 수행한다" in skill
     assert "메인 에이전트가 직접 한다" not in skill
