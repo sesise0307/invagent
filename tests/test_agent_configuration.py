@@ -1194,3 +1194,19 @@ def test_daily_digest_market_section_leads_with_verdict_and_tables() -> None:
     decision = template[template.index("**④ 계좌·룰 점검**"):]
     assert "| 레버리지 규칙 3 |" not in decision
     assert "한줄 판단 2줄 + 표 2개" in skill
+
+
+def test_daily_digest_documents_subagent_delegation() -> None:
+    skill = (SKILLS_ROOT / "daily-digest" / "SKILL.md").read_text(encoding="utf-8")
+
+    # 2026-12-04: 트리거 점검·공시 보강·누적 갱신은 서브에이전트가 한다
+    assert "### 서브에이전트 위임" in skill
+    for bundle in ("**A 트리거**", "**B 공시**", "**C 누적**"):
+        assert bundle in skill
+    # turn_scan은 한 에이전트 안에서만 순차로 — 네이버 429·StockEasy 한도
+    assert "A 한 에이전트 안에서만, 순차로" in skill
+    # 서브에이전트는 메인 메모리를 못 본다
+    assert "메모리의 종목별 예외는 메인이 붙인다" in skill
+    # 위임 수단이 없는 클라이언트(Codex 등)도 같은 절차를 끝낼 수 있다
+    assert "위임 수단이 없는 클라이언트는 각 절을 메인이 그대로 수행한다" in skill
+    assert "메인 에이전트가 직접 한다" not in skill

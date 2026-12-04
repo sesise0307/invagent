@@ -203,3 +203,19 @@ shares matched on the common code), and marks a filing whose receipt number alre
 today's raw or link files as forwarded. The list comes from one paginated `list.json` sweep instead of a
 per-company MCP call because thirty-odd daily MCP lookups were the agent's to skip and could not be tested;
 the MCP still serves every body. The notable/routine split mirrors the `quick-brief` notable-filing list.
+
+## Subagent delegation (2026-12-04)
+
+The briefing ran out of main-agent context before it finished: the buy-candidate check stopped at 27/62
+on 2026-12-01 and halfway on 2026-12-04. The bulk came from material the main agent only relays — the two
+trigger files (118KB and 58KB on 12/04), about sixty `turn_scan` outputs, OpenDART MCP responses, and the
+theme files rewritten in step 6. The user chose to hand three bundles to subagents that write files and
+return a fixed shape: A (steps 1-3-2 items 1–6 and 1-3-3, in the background, returning the ①②③ rows), B
+(step 1-5 4)·5), the OpenDART enrichment), and C (step 6). Classification and advice stay in the main agent,
+because that is the judgement the briefing exists for. Three constraints come from incidents rather than
+taste: `turn_scan` runs only inside A and in order, because parallel runs hit Naver 429 and share the
+StockEasy login budget; only one actor edits the raw at a time, so image reading finishes before B starts;
+and the main agent pastes the per-stock exceptions from its own memory into A's prompt, because a subagent
+cannot see them and the deferred-sell and discretionary-plan decisions live there. Step 1-5 4) said
+"the main agent does this itself" since 2026-10-16 (b5a8ce9) without a recorded reason; subagents in Claude
+Code reach the MCP, so it moved into B.
