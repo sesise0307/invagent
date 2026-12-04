@@ -392,22 +392,23 @@ def test_login_requests_stop_at_the_budget_until_the_oldest_leaves_the_window(mo
     assert http.get_json(f"{STOCKEASY}/c", authed=True)[0] == {"ok": 1}
 
 
-def test_stockeasy_allows_sixty_login_requests_per_hour(monkeypatch) -> None:
+def test_stockeasy_allows_seventy_login_requests_per_hour(monkeypatch) -> None:
     """2026-11-09 06:02 KST 로그인 요청이 57분 동안 74건 성공한 뒤 끊겼다 — 서버 한도는 1시간 약 75건으로 추정.
-    사용자 결정(2026-11-08)으로 1시간 60건으로 두고 옛 6시간 100건은 폐기했다."""
+    사용자 결정(2026-11-08)으로 1시간 60건으로 두고 옛 6시간 100건은 폐기했다. 2026-12-04 종목 분석 한 번이
+    60건 끝에서 끊겨 사용자 결정으로 1시간 70건으로 올렸다."""
     clock = _Clock(1_000_000.0)
     monkeypatch.setattr(ratelimit, "_now", clock)
-    calls = _scripted(monkeypatch, [b'{"ok": 1}'] * 62)
+    calls = _scripted(monkeypatch, [b'{"ok": 1}'] * 72)
 
-    for i in range(60):
+    for i in range(70):
         clock.now += 50
         assert http.get_json(f"{STOCKEASY}/r{i}", authed=True)[0] == {"ok": 1}
-    payload, err = http.get_json(f"{STOCKEASY}/r60", authed=True)
-    assert payload is None and "최근 1시간 60/60건" in err
-    assert len(calls) == 60
+    payload, err = http.get_json(f"{STOCKEASY}/r70", authed=True)
+    assert payload is None and "최근 1시간 70/70건" in err
+    assert len(calls) == 70
 
-    clock.now += 650  # 첫 요청(+50초)이 1시간 구간을 벗어났다
-    assert http.get_json(f"{STOCKEASY}/r60", authed=True)[0] == {"ok": 1}
+    clock.now += 150  # 첫 요청(+50초)이 1시간 구간을 벗어났다
+    assert http.get_json(f"{STOCKEASY}/r70", authed=True)[0] == {"ok": 1}
 
 
 def test_every_stockeasy_request_is_logged_with_its_outcome(monkeypatch) -> None:
