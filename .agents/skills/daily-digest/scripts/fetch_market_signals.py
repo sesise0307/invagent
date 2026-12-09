@@ -573,18 +573,11 @@ def print_breadth(mm: dict) -> None:
     rows = mm.get("data", [])[-5:]
     if not rows:
         return
-    print("[Breadth 최근 5일] (날짜 | KOSPI | <20MA% | <200MA% | 52주 신고/신저 | ADR K/Q)")
-    def ratio(value: object) -> str:
-        return "-" if value is None else f"{value * 100:.1f}%"
-
+    # 2026-12-09 StockEasy가 market-monitor에서 20/200일선 하회 비율·52주 신고저 열을 뺐다 — ADR만 남는다
+    print("[ADR 최근 5일] (날짜 | KOSPI | ADR K/Q)")
     for r in rows:
         date = next(iter(r.values()))  # 첫 키(일자)가 인코딩 깨질 수 있어 값으로 접근
-        # 2026-12-09부터 market-monitor 행에 하회 비율·52주 신고저 열이 없다 — 빈 칸은 "-"로 찍는다
-        print(
-            f"  {date} | {r['KOSPI']:,} | {ratio(r.get('20down_ratio'))} | {ratio(r.get('200down_ratio'))} | "
-            f"{r.get('52W_High_count', '-')}/{r.get('52W_Low_count', '-')} | "
-            f"{r.get('ADR(KOSPI)', '-')}/{r.get('ADR(KOSDAQ)', '-')}"
-        )
+        print(f"  {date} | {r['KOSPI']:,} | {r.get('ADR(KOSPI)', '-')}/{r.get('ADR(KOSDAQ)', '-')}")
 
 
 def print_credit(cb: dict) -> None:

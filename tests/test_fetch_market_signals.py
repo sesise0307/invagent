@@ -799,7 +799,7 @@ def test_breakout_regime_with_fewer_than_200_bars_is_undecided_not_open() -> Non
     assert verdict["KOSPI"]["average"] is None
 
 
-def test_market_signal_main_survives_breadth_rows_without_ratio_columns(
+def test_market_signal_main_prints_only_adr_from_market_monitor_rows(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """2026-12-09: market-monitor dropped 20/200down_ratio and 52W counts from its rows."""
@@ -836,5 +836,7 @@ def test_market_signal_main_survives_breadth_rows_without_ratio_columns(
     assert module.main([]) == 0
 
     out = capsys.readouterr().out
-    assert "2026-12-09 | 5,260.88 | - | - | -/- | 106.44/103.25" in out
+    assert "2026-12-09 | 5,260.88 | 106.44/103.25" in out
+    assert "<20MA%" not in out
+    assert "52주 신고/신저" not in out
     assert "30.9%" in out
