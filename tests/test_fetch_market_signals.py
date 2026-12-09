@@ -797,3 +797,44 @@ def test_breakout_regime_with_fewer_than_200_bars_is_undecided_not_open() -> Non
     assert verdict["KOSPI"]["insufficient"] is True
     assert verdict["KOSPI"]["above"] is False
     assert verdict["KOSPI"]["average"] is None
+
+
+def test_market_signal_main_survives_breadth_rows_without_ratio_columns(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """2026-12-09: market-monitor dropped 20/200down_ratio and 52W counts from its rows."""
+    module = load_script("daily-digest", "fetch_market_signals")
+    payloads = {
+        "indices": {"short_term_signal": "green", "long_term_signal": "yellow", "indices": []},
+        "big_picture": {},
+        "market_monitor": {
+            "data": [
+                {
+                    "일자": "2026-12-09",
+                    "KOSPI": 5260.88,
+                    "KOSDAQ": 724.63,
+                    "ADR(KOSPI)": 106.44,
+                    "ADR(KOSDAQ)": 103.25,
+                    "stage": "extended",
+                }
+            ]
+        },
+        "credit_balance": {
+            "data": [
+                {
+                    "date": "2026-12-08",
+                    "total_credit": 309262,
+                    "investor_deposit": 1000683,
+                    "credit_deposit_ratio": 30.9051,
+                    "margin_call_amount": 50,
+                }
+            ]
+        },
+    }
+    monkeypatch.setattr(stockeasy, "fetch_market_json", lambda name: (payloads[name], None))
+
+    assert module.main([]) == 0
+
+    out = capsys.readouterr().out
+    assert "2026-12-09 | 5,260.88 | - | - | -/- | 106.44/103.25" in out
+    assert "30.9%" in out
