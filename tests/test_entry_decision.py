@@ -193,7 +193,8 @@ def test_stage_four_turning_without_blocked_downside_stays_closed(tmp_path, caps
     install, stage_out, turn_out = children
     install(stage_out(DOWNTREND), turn_out(TURNING))
 
-    code, result = _run(tmp_path, capsys, valuation=_valuation(current_price=115.0))
+    # 하단 약 108 — 현재가 125 대비 -13%라 -10% 허용폭 밖이다.
+    code, result = _run(tmp_path, capsys, valuation=_valuation(current_price=125.0))
 
     assert result["inputs"]["value_gate"]["downside_blocked"] is False
     assert result["checks"]["stage"]["outcome"] == "withhold"
@@ -328,10 +329,10 @@ def test_entry_decision_imports_no_other_skills_script():
 
 
 def test_value_band_floor_also_counts_as_blocked_downside(tmp_path, capsys, children):
-    """2026-11-01 사용자 정의: 하단목표가 ≥ 현재가 또는 현재가가 밸류 밴드 최하단이면 하방 막힘."""
+    """하단목표가 ≥ 현재가 × 0.9(2026-12-11 개정) 또는 현재가가 밸류 밴드 최하단이면 하방 막힘."""
     install, stage_out, turn_out = children
     install(stage_out(DOWNTREND), turn_out(TURNING))
-    valuation = _valuation(current_price=115.0)  # 하단 110 < 현재가 115
+    valuation = _valuation(current_price=125.0)  # 하단 약 108 = 현재가 125 대비 -13%
 
     _, closed = _run(tmp_path, capsys, valuation=valuation)
     assert closed["inputs"]["value_gate"]["downside_blocked"] is False

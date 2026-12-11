@@ -26,6 +26,9 @@ WEIGHTED_STOP_LOSS = (
 # 둔다 — 손익비 분모는 하방이 막힌 종목이 낮은 분모를 받도록 따로 정한 값이다
 # (사용자 확정 2026-09-22). 재는 것이 다르다 — 한쪽이 바뀌어도 다른 쪽이 따라가지 않게 합치지 마라.
 MIN_REWARD_RISK_STOP = 0.15
+# 「하방이 막힌」 허용폭(my_rules 「적용 방법」, 2026-12-11 개정): 하단목표가가 현재가 대비
+# -10% 이내면 막힌 것으로 본다. 경계(정확히 -10%)는 막힘이다.
+DOWNSIDE_BLOCKED_TOLERANCE = 0.10
 MIN_REWARD_RISK = 2.0
 ACCOUNT_RISK_LIMIT = 0.02
 GRADES = ("avoid", "watch", "buy_candidate")
@@ -220,8 +223,8 @@ def decide(payload: Any) -> dict[str, Any]:
     at_band_floor = payload.get("at_value_band_floor", False)
     if not isinstance(at_band_floor, bool):
         raise DecisionInputError("at_value_band_floor must be a boolean")
-    # 「하방이 막힌」(my_rules 「적용 방법」): 하단목표가 ≥ 현재가 또는 현재가가 밸류 밴드 최하단.
-    downside_blocked = downside <= 0 or at_band_floor
+    # 「하방이 막힌」(my_rules 「적용 방법」): 하단목표가 ≥ 현재가 × 0.9 또는 현재가가 밸류 밴드 최하단.
+    downside_blocked = downside <= DOWNSIDE_BLOCKED_TOLERANCE + 1e-12 or at_band_floor
     effective_stop = max(downside, WEIGHTED_STOP_LOSS)
     reward_risk_stop = max(downside, MIN_REWARD_RISK_STOP)
     reward_risk = returns["center"] / reward_risk_stop

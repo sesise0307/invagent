@@ -185,7 +185,8 @@ import, so the layout rule above holds; the re-run is absorbed by the response c
 `stage`, `turn` and `accumulation` from them, with `op_yoy_increased` `null` when earnings are
 unknown. A child that exits non-zero or prints no JSON leaves its key `unknown` with the stderr
 reason, which withholds. It recomputes `valuation_decision` on the step-9 input for
-`valuation_grade` and the value gate (`downside_blocked` is `risk.downside <= 0`, `reward_risk` is
+`valuation_grade` and the value gate (`downside_blocked` is `risk.downside <= DOWNSIDE_BLOCKED_TOLERANCE` (0.10 — the 2026-12-11 user
+revision; it was `<= 0`, so a low target a hair under the price counted as open) or `at_value_band_floor`, `reward_risk` is
 `risk.reward_risk`, the tranche fractions and trigger come from the context's `tranche_plan`),
 passes the context's `account_pause`, `event`, `long_bull`, `earnings` and `instrument` through
 verbatim — unknown or missing keys exit 2 — and prints `entry_policy.decide`'s result plus the

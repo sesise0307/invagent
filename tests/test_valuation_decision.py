@@ -62,16 +62,31 @@ def test_stop_prices_follow_the_three_stop_tiers() -> None:
 
 
 def _thirty_percent_center_payload(**extra) -> dict:
-    """중심 수익률 40%, 하단목표가 95 < 현재가 100 — 하단목표가로는 하방이 안 막힌다."""
+    """중심 수익률 40%, 하단목표가 88 — 현재가 100 대비 -12%라 하단목표가로는 하방이 안 막힌다."""
     return {
         "asof": "2026-09-22",
         "current_price": 100.0,
         "scenarios": {
-            "bear": 95.0, "base": 140.0, "bull": 185.0,
+            "bear": 88.0, "base": 140.0, "bull": 185.0,
             "probabilities": {"bear": 0, "base": 100, "bull": 0},
         },
         **extra,
     }
+
+
+@pytest.mark.parametrize(("bear", "blocked"), [(95.0, True), (90.0, True), (89.0, False)])
+def test_downside_within_ten_percent_counts_as_blocked(bear: float, blocked: bool) -> None:
+    """「하방이 막힌」(2026-12-11 개정): 하단목표가가 현재가 대비 -10% 이내면 막힌 것이다.
+
+    현재가 100에 하단 95·90은 막힘, 89는 -11%라 안 막힘.
+    """
+    module = load_script("analyze-stock", "valuation_decision")
+    payload = _thirty_percent_center_payload()
+    payload["scenarios"]["bear"] = bear
+
+    result = module.decide(payload)
+
+    assert result["risk"]["downside_blocked"] is blocked
 
 
 def test_center_thirty_without_blocked_downside_is_only_watch() -> None:
@@ -92,7 +107,7 @@ def test_value_band_floor_blocks_downside_for_the_grade() -> None:
     assert result["risk"]["downside_blocked"] is True
     assert result["decision"]["base_grade"] == "buy_candidate"
     # 손익비와 2%룰 분모는 여전히 실측 하방으로 계산한다.
-    assert result["risk"]["downside"] == pytest.approx(0.05)
+    assert result["risk"]["downside"] == pytest.approx(0.12)
     assert result["risk"]["effective_stop_loss"] == pytest.approx(0.12)
 
 

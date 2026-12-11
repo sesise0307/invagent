@@ -1215,3 +1215,18 @@ def test_daily_digest_documents_subagent_delegation() -> None:
     # 이미지 판독도 옆 파일에 쓰고 링크 요약과 같은 스크립트가 raw에 넣는다
     assert "`61024.jpg` →\n`61024.summary.md`" in skill
     assert "raw를 직접 고치는 서브에이전트는 B 하나다" in skill
+
+
+def test_downside_blocked_tolerance_matches_rule_and_skill_text() -> None:
+    """「하방이 막힌」 허용폭(2026-12-11 개정)은 스크립트 상수·룰 원문·SKILL.md가 같은 값을 말해야 한다."""
+    module = load_script("analyze-stock", "valuation_decision")
+    assert module.DOWNSIDE_BLOCKED_TOLERANCE == pytest.approx(0.10)
+
+    rules = (REPO_ROOT / "context" / "my_rules.md").read_text(encoding="utf-8")
+    skill = (SKILLS_ROOT / "analyze-stock" / "SKILL.md").read_text(encoding="utf-8")
+    template = (REPO_ROOT / "template" / "stock_analysis.md").read_text(encoding="utf-8")
+    phrase = "현재가 대비 -10% 이내"
+    assert phrase in rules
+    assert phrase in skill
+    assert "하방 ≤ 10%" in skill
+    assert "하단목표가 ≥ 현재가 × 0.9" in template
